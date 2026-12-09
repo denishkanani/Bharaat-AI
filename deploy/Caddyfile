@@ -1,0 +1,30 @@
+# Bharat AI — Automatic HTTPS Reverse Proxy (Caddy 2)
+# Replace {$BHARAT_DOMAIN:localhost} with your production FQDN for Let's Encrypt TLS.
+
+{$BHARAT_DOMAIN:localhost} {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+        Permissions-Policy "geolocation=(), camera=(), microphone=(self)"
+        -Server
+    }
+
+    # Python FastAPI backend direct routes
+    handle_path /fastapi/* {
+        reverse_proxy api:8001 {
+            flush_interval -1
+        }
+    }
+
+    # Primary Bharat AI Web & SSE Streaming Server
+    handle {
+        reverse_proxy web:3000 {
+            flush_interval -1
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Real-IP {remote_host}
+        }
+    }
+}

@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Build files
+build/
+dist/
+coverage/
+
+# Temporary AI Studio media
+.aistudio/artifacts/brain/*/.tempmediaStorage/
+
+# Logs
+*.log

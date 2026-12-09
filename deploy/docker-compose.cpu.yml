@@ -1,0 +1,123 @@
+# Bharat AI — Self-Hosted CPU Production Docker Compose Stack
+# Operates 100% locally with zero paid third-party AI inference APIs.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${SQL_DB_NAME:-bharat_ai}
+      POSTGRES_USER: ${SQL_USER:-bharat}
+      POSTGRES_PASSWORD: ${SQL_PASSWORD:?Set SQL_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SQL_USER:-bharat} -d ${SQL_DB_NAME:-bharat_ai}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+
+  searxng:
+    image: searxng/searxng:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8888:8080"
+    environment:
+      SEARXNG_BASE_URL: http://localhost:8888/
+
+  api:
+    image: python:3.11-slim
+    working_dir: /app/backend
+    restart: unless-stopped
+    volumes:
+      - ../backend:/app/backend
+      - model_storage:/data/bharat_storage
+    environment:
+      DATABASE_URL: postgresql+psycopg://${SQL_USER:-bharat}:${SQL_PASSWORD}@postgres:5432/${SQL_DB_NAME:-bharat_ai}
+      REDIS_URL: redis://redis:6379/0
+      OLLAMA_BASE_URL: http://ollama:11434
+      SEARXNG_URL: http://searxng:8080
+      BHARAT_STORAGE_DIR: /data/bharat_storage
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements.txt &&
+             alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  celery_worker:
+    image: python:3.11-slim
+    working_dir: /app/backend
+    restart: unless-stopped
+    volumes:
+      - ../backend:/app/backend
+      - model_storage:/data/bharat_storage
+    environment:
+      DATABASE_URL: postgresql+psycopg://${SQL_USER:-bharat}:${SQL_PASSWORD}@postgres:5432/${SQL_DB_NAME:-bharat_ai}
+      REDIS_URL: redis://redis:6379/0
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements.txt &&
+             celery -A app.workers.celery_app worker --loglevel=info --concurrency=2"
+    depends_on:
+      - redis
+      - postgres
+
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    restart: unless-stopped
+    volumes:
+      - ..:/app
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      SQL_HOST: postgres
+      SQL_USER: ${SQL_USER:-bharat}
+      SQL_PASSWORD: ${SQL_PASSWORD:?Set SQL_PASSWORD in .env}
+      SQL_DB_NAME: ${SQL_DB_NAME:-bharat_ai}
+      OLLAMA_BASE_URL: http://ollama:11434
+      SEARXNG_URL: http://searxng:8080
+    command: sh -c "npm ci && npm run build && npm run start"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+      - api
+
+volumes:
+  postgres_data:
+  redis_data:
+  ollama_models:
+  model_storage:
+  caddy_data:
+  caddy_config:

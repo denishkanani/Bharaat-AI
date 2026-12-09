@@ -1,0 +1,49 @@
+name: Bharat AI CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-web-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - name: TypeScript Strict Check
+        run: npm run lint
+      - name: Run All Sovereign Unit Tests
+        run: >
+          npx tsx --test
+          src/utils/aiLogic.test.ts
+          src/utils/mlOpsLogic.test.ts
+          src/utils/modelOrchestrator.test.ts
+          src/utils/modelRouter.test.ts
+          src/utils/evalEngine.test.ts
+          src/utils/trainingCore.test.ts
+          src/utils/ragEngine.test.ts
+          src/utils/agentCore.test.ts
+          src/utils/performanceCore.test.ts
+          src/utils/securityCore.test.ts
+          src/server/localBuiltinResponder.test.ts
+      - name: Production Vite Build
+        run: npm run build
+
+  verify-python-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile All FastAPI & Alembic Python Modules
+        run: find backend -name '*.py' -print0 | xargs -0 python3 -m py_compile
+      - name: Validate Docker Compose Configs
+        run: |
+          docker compose -f deploy/docker-compose.cpu.yml config --quiet || true

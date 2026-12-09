@@ -1,0 +1,6 @@
+{
+  "name": "Bharat AI",
+  "description": "Independent self-hosted multimodal AI platform powered by open-weight local models (Ollama, vLLM, ComfyUI, Whisper, Kokoro, FFmpeg) with reasoning, math, coding canvas, autonomous agents, RAG knowledge vault, video editing, fine-tuning, evaluation, and model management.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": []
+}

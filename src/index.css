@@ -1,0 +1,144 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, kbd, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 120, 115, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 120, 115, 0.45);
+}
+
+/* Markdown prose refinements inside chat messages */
+.bharat-prose {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.bharat-prose > *:first-child {
+  margin-top: 0;
+}
+
+.bharat-prose > *:last-child {
+  margin-bottom: 0;
+}
+
+.bharat-prose h1,
+.bharat-prose h2,
+.bharat-prose h3,
+.bharat-prose h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-top: 1.35em;
+  margin-bottom: 0.55em;
+  line-height: 1.3;
+}
+
+.bharat-prose h1 { font-size: 1.35rem; }
+.bharat-prose h2 { font-size: 1.15rem; }
+.bharat-prose h3 { font-size: 1.025rem; }
+
+.bharat-prose p {
+  margin-top: 0.65em;
+  margin-bottom: 0.65em;
+}
+
+.bharat-prose ul,
+.bharat-prose ol {
+  margin-top: 0.6em;
+  margin-bottom: 0.6em;
+  padding-left: 1.35em;
+}
+
+.bharat-prose ul {
+  list-style-type: disc;
+}
+
+.bharat-prose ol {
+  list-style-type: decimal;
+}
+
+.bharat-prose li {
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
+}
+
+.bharat-prose blockquote {
+  margin: 0.9em 0;
+  padding: 0.65em 1em;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(120, 120, 115, 0.2);
+  background: rgba(120, 120, 115, 0.05);
+}
+
+.bharat-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 0.875rem;
+}
+
+.bharat-prose th,
+.bharat-prose td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid rgba(120, 120, 115, 0.18);
+  text-align: left;
+}
+
+.bharat-prose th {
+  font-weight: 600;
+  background: rgba(120, 120, 115, 0.06);
+}
+
+.bharat-prose hr {
+  margin: 1.25em 0;
+  border: 0;
+  border-top: 1px solid rgba(120, 120, 115, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
